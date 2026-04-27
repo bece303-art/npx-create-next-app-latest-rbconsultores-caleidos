@@ -1,0 +1,968 @@
+import React, { useMemo, useState } from "react";
+import {
+  Scale,
+  Menu,
+  X,
+  ArrowRight,
+  Landmark,
+  ShieldCheck,
+  GraduationCap,
+  Mic2,
+  BookOpen,
+  Layers,
+  MessageCircle,
+  Send,
+  Search,
+  CheckCircle2,
+  AlertTriangle,
+  BrainCircuit,
+  FileText,
+  Globe2,
+  ChevronRight,
+} from "lucide-react";
+
+const NAV = [
+  { id: "inicio", label: "Inicio" },
+  { id: "consultoria", label: "Consultoría" },
+  { id: "fiscalizacion", label: "Fiscalización" },
+  { id: "aula", label: "Aula Caleidos" },
+  { id: "metodo", label: "Método RB" },
+  { id: "conferencias", label: "Conferencias" },
+  { id: "biblioteca", label: "Biblioteca" },
+  { id: "contacto", label: "Contacto" },
+];
+
+const SERVICES = [
+  {
+    icon: ShieldCheck,
+    title: "Fiscalización electoral",
+    text: "Prevención, documentación y defensa de riesgos en campañas: gastos, cash, redes, aportaciones, topes y nulidades.",
+    target: "fiscalizacion",
+  },
+  {
+    icon: Landmark,
+    title: "Consultoría estratégica",
+    text: "Diagnóstico, matriz de riesgos, prueba, precedentes, teoría del caso y ruta de acción para problemas complejos.",
+    target: "consultoria",
+  },
+  {
+    icon: GraduationCap,
+    title: "Aula Caleidos",
+    text: "Cursos, talleres, casos tipo Harvard, bancos de reactivos y materiales para plataformas académicas.",
+    target: "aula",
+  },
+  {
+    icon: Mic2,
+    title: "Conferencias",
+    text: "Ponencias con tesis, narrativa, casos y método sobre democracia, derechos humanos, fiscalización, IA y argumentación.",
+    target: "conferencias",
+  },
+];
+
+const METHOD_STEPS = [
+  ["01", "Conflicto real", "Identificar qué está realmente en disputa, más allá de la norma aparente."],
+  ["02", "Mapa jurídico", "Ordenar normas, precedentes, principios y estándares aplicables."],
+  ["03", "Hechos", "Distinguir hechos narrados, probados, inferidos y jurídicamente relevantes."],
+  ["04", "Prueba", "Vincular afirmaciones, evidencia, carga y estándar probatorio."],
+  ["05", "Riesgo", "Clasificar impacto jurídico, probatorio, institucional, político y reputacional."],
+  ["06", "Argumento", "Construir tesis, razones, objeciones previsibles y respuestas."],
+  ["07", "Producto", "Convertir el análisis en dictamen, defensa, curso, protocolo o estrategia."],
+];
+
+const CONFERENCES = [
+  {
+    title: "Democracia apocalíptica",
+    thesis: "Cuando el poder gana elecciones, pero pierde legitimidad constitucional.",
+    audience: "Universidades, tribunales, organismos electorales y foros democráticos.",
+  },
+  {
+    title: "Fiscalización electoral",
+    thesis: "El día que una campaña descubre que todo gasto cuenta.",
+    audience: "Campañas, candidaturas, partidos, despachos y consultores políticos.",
+  },
+  {
+    title: "Argumentar en serio",
+    thesis: "Cómo decidir casos difíciles sin esconderse detrás de la norma.",
+    audience: "Facultades de Derecho, posgrados, litigantes y escuelas judiciales.",
+  },
+  {
+    title: "Tortura judicializada",
+    thesis: "La responsabilidad del Poder Judicial frente a los indicios que incomodan.",
+    audience: "Poderes judiciales, defensorías, fiscalías, universidades y organizaciones.",
+  },
+  {
+    title: "IA, justicia y democracia",
+    thesis: "El nuevo poder que aún no sabemos controlar.",
+    audience: "Instituciones, tribunales, universidades, foros tecnológicos y organismos públicos.",
+  },
+  {
+    title: "Carta Democrática Interamericana",
+    thesis: "Un mapa de advertencia para democracias que se erosionan desde dentro.",
+    audience: "Universidades, organismos democráticos, institutos electorales y centros de investigación.",
+  },
+];
+
+const PUBLICATIONS = [
+  {
+    title: "Dinero bajo la urna",
+    category: "Fiscalización",
+    format: "Artículo",
+    excerpt: "Fiscalización, cash y legitimidad electoral frente a gastos que nadie quiso documentar.",
+  },
+  {
+    title: "Democracia apocalíptica",
+    category: "Democracia",
+    format: "Ensayo",
+    excerpt: "Legalidad electoral, poder público y derechos humanos en democracias formalmente electas.",
+  },
+  {
+    title: "Tortura judicializada",
+    category: "Derechos humanos",
+    format: "Artículo",
+    excerpt: "Responsabilidad judicial ante indicios de tortura, exclusión probatoria y estándares interamericanos.",
+  },
+  {
+    title: "Argumentar en serio",
+    category: "Argumentación",
+    format: "Guía",
+    excerpt: "Justificación interna y externa para evaluar decisiones jurídicas en casos difíciles.",
+  },
+  {
+    title: "El artículo 1º como jenga de derechos humanos",
+    category: "Derechos humanos",
+    format: "Material de clase",
+    excerpt: "Principios, obligaciones e interpretación conforme explicados como arquitectura constitucional.",
+  },
+  {
+    title: "IA y democracia: el nuevo poder sin rostro",
+    category: "Democracia digital",
+    format: "Nota técnica",
+    excerpt: "Algoritmos, debido proceso, fiscalización digital y transparencia en decisiones públicas.",
+  },
+];
+
+const FISCAL_RISKS = [
+  "Pagos en efectivo sin soporte",
+  "Eventos pequeños que fiscalizan completo",
+  "Redes sociales sin trazabilidad",
+  "Aportaciones en especie no registradas",
+  "Equipo operativo sin protocolo de evidencia",
+  "Riesgo de rebase, sanción o nulidad",
+];
+
+function cls(...parts) {
+  return parts.filter(Boolean).join(" ");
+}
+
+function Button({ children, variant = "primary", onClick, className = "", type = "button" }) {
+  const styles =
+    variant === "primary"
+      ? "bg-[#0B0D10] text-white hover:bg-[#1F2933] shadow-lg shadow-black/10"
+      : variant === "light"
+      ? "bg-white text-[#0B0D10] hover:bg-slate-100 shadow-lg shadow-black/10"
+      : "border border-slate-300 text-slate-900 hover:bg-slate-100";
+
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      className={cls(
+        "inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition",
+        styles,
+        className
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function SectionTitle({ eyebrow, title, text, align = "center" }) {
+  return (
+    <div className={cls("mb-10", align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-3xl")}> 
+      {eyebrow && <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#B08D57]">{eyebrow}</p>}
+      <h2 className="text-3xl font-semibold tracking-tight text-slate-950 md:text-5xl">{title}</h2>
+      {text && <p className="mt-4 text-base leading-8 text-slate-600 md:text-lg">{text}</p>}
+    </div>
+  );
+}
+
+function Header({ active, setActive }) {
+  const [open, setOpen] = useState(false);
+
+  const go = (id) => {
+    setActive(id);
+    setOpen(false);
+    window?.scrollTo?.({ top: 0, behavior: "smooth" });
+  };
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-8">
+        <button onClick={() => go("inicio")} className="flex items-center gap-3 text-left">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0B0D10] text-white">
+            <Scale size={22} />
+          </div>
+          <div>
+            <p className="text-base font-bold tracking-tight text-slate-950">RB Consultores</p>
+            <p className="text-xs text-slate-500">Caleidos · Derecho, democracia y poder</p>
+          </div>
+        </button>
+
+        <nav className="hidden items-center gap-1 lg:flex">
+          {NAV.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => go(item.id)}
+              className={cls(
+                "rounded-full px-3 py-2 text-sm font-medium transition",
+                active === item.id ? "bg-slate-950 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-3 md:flex">
+          <Button onClick={() => go("contacto")} className="px-4 py-2.5">Solicitar diagnóstico</Button>
+        </div>
+
+        <button onClick={() => setOpen((v) => !v)} className="rounded-xl border border-slate-200 p-2 lg:hidden">
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
+
+      {open && (
+        <div className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
+          <div className="mx-auto grid max-w-7xl gap-1">
+            {NAV.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => go(item.id)}
+                className={cls(
+                  "rounded-xl px-4 py-3 text-left text-sm font-medium",
+                  active === item.id ? "bg-slate-950 text-white" : "text-slate-700 hover:bg-slate-100"
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function Footer({ setActive }) {
+  return (
+    <footer className="border-t border-slate-200 bg-[#0B0D10] text-white">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-[1.2fr_.8fr_.8fr] md:px-8">
+        <div>
+          <div className="mb-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-950">
+              <Scale size={20} />
+            </div>
+            <div>
+              <p className="font-bold">RB Consultores / Caleidos</p>
+              <p className="text-xs text-white/50">Arquitectura jurídica para decisiones democráticas complejas.</p>
+            </div>
+          </div>
+          <p className="max-w-xl text-sm leading-7 text-white/65">
+            Consultoría y formación en justicia electoral, fiscalización, derechos humanos, argumentación jurídica, democracia digital e inteligencia artificial.
+          </p>
+        </div>
+        <div>
+          <p className="mb-3 text-sm font-semibold">Secciones</p>
+          <div className="grid gap-2 text-sm text-white/65">
+            {NAV.slice(1, 6).map((item) => (
+              <button key={item.id} onClick={() => setActive(item.id)} className="text-left hover:text-white">{item.label}</button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p className="mb-3 text-sm font-semibold">Contacto</p>
+          <div className="grid gap-2 text-sm text-white/65">
+            <span>Puebla, México</span>
+            <span>Atención nacional e internacional</span>
+            <button onClick={() => setActive("contacto")} className="mt-2 text-left font-semibold text-white">Solicitar diagnóstico →</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function Hero({ eyebrow, title, subtitle, primary, secondary, onPrimary, onSecondary, dark = true }) {
+  return (
+    <section className={cls("overflow-hidden", dark ? "bg-[#0B0D10] text-white" : "bg-[#F5F0E8] text-slate-950")}>
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 md:grid-cols-[1.15fr_.85fr] md:items-center md:px-8 md:py-24">
+        <div>
+          {eyebrow && <p className={cls("mb-4 text-xs font-bold uppercase tracking-[0.28em]", dark ? "text-[#B08D57]" : "text-[#7d633b]")}>{eyebrow}</p>}
+          <h1 className="text-4xl font-semibold leading-tight tracking-tight md:text-6xl">{title}</h1>
+          <p className={cls("mt-6 max-w-2xl text-lg leading-8", dark ? "text-white/70" : "text-slate-700")}>{subtitle}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {primary && <Button variant={dark ? "light" : "primary"} onClick={onPrimary}>{primary} <ArrowRight size={16} /></Button>}
+            {secondary && <Button variant="outline" onClick={onSecondary} className={dark ? "border-white/20 text-white hover:bg-white/10" : ""}>{secondary}</Button>}
+          </div>
+        </div>
+        <div className={cls("rounded-[2rem] border p-5", dark ? "border-white/10 bg-white/5" : "border-slate-200 bg-white/60")}>
+          <div className="rounded-[1.5rem] bg-white p-6 text-slate-950 shadow-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-500">Mapa de autoridad</p>
+            <div className="mt-6 grid gap-4">
+              {[
+                [ShieldCheck, "Fiscalización electoral", "Gasto, prueba, topes, sanciones y nulidades."],
+                [Landmark, "Derechos humanos", "Artículo 1º, Corte IDH y control convencional."],
+                [Layers, "Método RB", "Conflicto, derecho, hechos, prueba, riesgo y argumento."],
+              ].map(([Icon, t, d]) => (
+                <div key={t} className="flex gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0B0D10] text-white"><Icon size={18} /></div>
+                  <div>
+                    <p className="font-semibold">{t}</p>
+                    <p className="mt-1 text-sm leading-5 text-slate-600">{d}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ServiceCard({ icon: Icon, title, text, onClick }) {
+  return (
+    <button onClick={onClick} className="group rounded-[1.5rem] border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+      <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0B0D10] text-white">
+        <Icon size={22} />
+      </div>
+      <h3 className="text-xl font-semibold text-slate-950">{title}</h3>
+      <p className="mt-3 text-sm leading-7 text-slate-600">{text}</p>
+      <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-slate-950">
+        Ver más <ArrowRight size={16} className="transition group-hover:translate-x-1" />
+      </div>
+    </button>
+  );
+}
+
+function Home({ setActive }) {
+  return (
+    <>
+      <Hero
+        eyebrow="RB Consultores / Caleidos"
+        title="Arquitectura jurídica para decisiones democráticas complejas."
+        subtitle="Consultoría, análisis estratégico y formación especializada en fiscalización electoral, derechos humanos, argumentación jurídica y democracia digital."
+        primary="Solicitar diagnóstico"
+        secondary="Conocer el Método RB"
+        onPrimary={() => setActive("contacto")}
+        onSecondary={() => setActive("metodo")}
+      />
+
+      <section className="bg-white px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle
+            eyebrow="Posicionamiento"
+            title="No basta conocer la norma. Hay que ordenar el poder, la prueba y la decisión."
+            text="RB Consultores trabaja donde el derecho se cruza con campañas, instituciones, derechos humanos, precedentes, fiscalización, tecnología y legitimidad democrática."
+          />
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {SERVICES.map((s) => <ServiceCard key={s.title} {...s} onClick={() => setActive(s.target)} />)}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#F5F0E8] px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
+          <div>
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#7d633b]">Método RB</p>
+            <h2 className="text-3xl font-semibold tracking-tight text-slate-950 md:text-5xl">Del problema complejo al argumento defendible.</h2>
+            <p className="mt-5 text-base leading-8 text-slate-700">
+              Una metodología para convertir expedientes, campañas, sentencias, cursos o proyectos institucionales en rutas claras de acción.
+            </p>
+            <Button onClick={() => setActive("metodo")} className="mt-8">Explorar método <ArrowRight size={16} /></Button>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {METHOD_STEPS.map(([n, t, d]) => (
+              <div key={n} className="rounded-2xl bg-white p-5 shadow-sm">
+                <p className="text-2xl font-bold text-[#B08D57]">{n}</p>
+                <h3 className="mt-2 font-semibold text-slate-950">{t}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <CTA setActive={setActive} />
+    </>
+  );
+}
+
+function Consultoria({ setActive }) {
+  const lines = [
+    [ShieldCheck, "Fiscalización electoral", "Gastos, efectivo, eventos, redes sociales, aportaciones, topes y defensa ante observaciones."],
+    [Scale, "Litigio estratégico", "Teoría del caso, agravios, precedentes, estándares y narrativa jurídica defendible."],
+    [Globe2, "Sistema interamericano", "Artículo 1º, Corte IDH, control convencional, garantías judiciales y derechos políticos."],
+    [BrainCircuit, "Democracia digital e IA", "Evidencia digital, algoritmos, transparencia, trazabilidad y legitimidad democrática."],
+  ];
+  return (
+    <>
+      <Hero
+        eyebrow="Consultoría"
+        title="Estrategia jurídica para escenarios de alta complejidad democrática."
+        subtitle="Acompañamos a campañas, instituciones, despachos, universidades y equipos de decisión que enfrentan problemas donde se cruzan derecho, prueba, poder y legitimidad."
+        primary="Solicitar diagnóstico"
+        secondary="Ver fiscalización electoral"
+        onPrimary={() => setActive("contacto")}
+        onSecondary={() => setActive("fiscalizacion")}
+      />
+      <section className="bg-white px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle
+            eyebrow="Líneas de trabajo"
+            title="No vendemos asesoría genérica. Construimos arquitectura jurídica."
+            text="Cada intervención termina en un producto concreto: dictamen, matriz de riesgos, argumento, protocolo, curso, defensa o ruta institucional."
+          />
+          <div className="grid gap-5 md:grid-cols-2">
+            {lines.map(([Icon, title, text]) => (
+              <div key={title} className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-6">
+                <Icon className="mb-4 text-slate-950" size={28} />
+                <h3 className="text-xl font-semibold">{title}</h3>
+                <p className="mt-3 leading-7 text-slate-600">{text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <Packages setActive={setActive} />
+    </>
+  );
+}
+
+function Packages({ setActive }) {
+  const packages = [
+    ["Diagnóstico Express", "Primera lectura estratégica, focos rojos y recomendaciones inmediatas."],
+    ["Consultoría integral", "Matriz de riesgos, mapa normativo, arquitectura probatoria y argumentario."],
+    ["Programa para equipos", "Capacitación, casos prácticos, checklist y materiales para operación jurídica."],
+    ["Acompañamiento premium", "Revisión continua, alertas, documentos, escenarios y soporte estratégico."],
+  ];
+  return (
+    <section className="bg-[#F5F0E8] px-4 py-16 md:px-8 md:py-24">
+      <div className="mx-auto max-w-7xl">
+        <SectionTitle eyebrow="Modalidades" title="Paquetes de trabajo" text="La modalidad depende de urgencia, tipo de cliente, documentos disponibles y producto esperado." />
+        <div className="grid gap-5 md:grid-cols-4">
+          {packages.map(([title, text]) => (
+            <div key={title} className="rounded-[1.5rem] bg-white p-6 shadow-sm">
+              <h3 className="text-lg font-semibold text-slate-950">{title}</h3>
+              <p className="mt-3 text-sm leading-7 text-slate-600">{text}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-10 text-center"><Button onClick={() => setActive("contacto")}>Solicitar propuesta <ArrowRight size={16} /></Button></div>
+      </div>
+    </section>
+  );
+}
+
+function Fiscalizacion({ setActive }) {
+  return (
+    <>
+      <Hero
+        eyebrow="Fiscalización electoral"
+        title="Campañas que no pueden darse el lujo de improvisar."
+        subtitle="Prevención, documentación y defensa de riesgos por gastos, efectivo, eventos, redes sociales, aportaciones, topes, sanciones y nulidades."
+        primary="Diagnóstico fiscalizable"
+        secondary="Ver programa avanzado"
+        onPrimary={() => setActive("contacto")}
+        onSecondary={() => setActive("aula")}
+      />
+      <section className="bg-white px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle
+            eyebrow="Problema central"
+            title="La fiscalización no es contabilidad: es estrategia jurídica, probatoria y política."
+            text="Una campaña puede tener buen mensaje, buen territorio y buen candidato, pero si no controla su evidencia, camina con una vulnerabilidad silenciosa."
+          />
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {FISCAL_RISKS.map((risk) => (
+              <div key={risk} className="flex gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                <AlertTriangle className="mt-1 shrink-0 text-[#B08D57]" size={20} />
+                <p className="font-medium text-slate-800">{risk}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="bg-[#0B0D10] px-4 py-16 text-white md:px-8 md:py-24">
+        <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
+          <div>
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#B08D57]">Solución RB</p>
+            <h2 className="text-3xl font-semibold md:text-5xl">De la operación diaria al expediente defendible.</h2>
+            <p className="mt-5 leading-8 text-white/65">El objetivo no es paralizar la campaña, sino hacer que pueda operar con evidencia, criterios simples y defensa posible.</p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {[
+              "Diagnóstico de riesgo fiscalizable",
+              "Matriz de gastos y evidencia",
+              "Protocolo de documentación",
+              "Capacitación urgente para equipos",
+              "Estrategia ante observaciones",
+              "Argumentario de defensa",
+            ].map((item) => (
+              <div key={item} className="rounded-2xl border border-white/10 bg-white/5 p-5">
+                <CheckCircle2 className="mb-3 text-[#B08D57]" size={22} />
+                <p className="font-semibold">{item}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <CTA setActive={setActive} title="Antes de gastar, publicar o improvisar: diagnostica." text="En fiscalización electoral, el problema no es sólo lo que se hizo. Es lo que se puede probar, explicar y defender cuando la campaña ya terminó." />
+    </>
+  );
+}
+
+function Aula({ setActive }) {
+  const programs = [
+    ["Argumentación jurídica aplicada", "Justificación interna y externa, casos difíciles, colegas y Método RB."],
+    ["Fiscalización electoral", "Curso práctico para campañas, candidaturas, responsables financieros y equipos jurídicos."],
+    ["Derechos humanos y Corte IDH", "Artículo 1º, control convencional, tortura, debido proceso y derechos políticos."],
+    ["IA, justicia y democracia", "Evidencia digital, algoritmos, voto electrónico, sesgos y gobernanza democrática."],
+  ];
+  return (
+    <>
+      <Hero
+        eyebrow="Aula Caleidos"
+        title="Formación jurídica para pensar, decidir y argumentar mejor."
+        subtitle="Cursos, talleres, conferencias, casos prácticos, evaluaciones y programas especializados para universidades, tribunales, campañas, despachos y equipos jurídicos."
+        primary="Solicitar programa académico"
+        secondary="Ver conferencias"
+        onPrimary={() => setActive("contacto")}
+        onSecondary={() => setActive("conferencias")}
+      />
+      <section className="bg-white px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle eyebrow="Programas" title="Aprender Derecho desde el conflicto, no desde la repetición." text="Cada experiencia formativa inicia con una tesis detonante, aterriza en un caso y termina en un producto evaluable." />
+          <div className="grid gap-5 md:grid-cols-2">
+            {programs.map(([title, text]) => (
+              <div key={title} className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-6">
+                <GraduationCap className="mb-4 text-slate-950" size={28} />
+                <h3 className="text-xl font-semibold">{title}</h3>
+                <p className="mt-3 leading-7 text-slate-600">{text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="bg-[#F5F0E8] px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle eyebrow="Productos académicos" title="Materiales que se pueden contratar" />
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              "Programas de curso",
+              "Presentaciones profesionales",
+              "Casos tipo Harvard",
+              "Bancos de reactivos",
+              "Guías docentes",
+              "Materiales para plataformas LMS",
+            ].map((item) => (
+              <div key={item} className="rounded-2xl bg-white p-5 shadow-sm"><p className="font-semibold">{item}</p></div>
+            ))}
+          </div>
+          <div className="mt-10 text-center"><Button onClick={() => setActive("contacto")}>Solicitar diseño académico</Button></div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Metodo({ setActive }) {
+  return (
+    <>
+      <Hero
+        eyebrow="Método RB"
+        title="Del problema complejo al argumento defendible."
+        subtitle="Una arquitectura de pensamiento jurídico para ordenar elecciones, fiscalización, derechos humanos, sentencias, cursos, IA y poder público."
+        primary="Aplicarlo a mi caso"
+        secondary="Ver consultoría"
+        onPrimary={() => setActive("contacto")}
+        onSecondary={() => setActive("consultoria")}
+      />
+      <section className="bg-white px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle eyebrow="Siete capas" title="Pensar jurídicamente no es citar más. Es ordenar mejor." />
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {METHOD_STEPS.map(([n, title, text]) => (
+              <div key={n} className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-6">
+                <p className="text-3xl font-bold text-[#B08D57]">{n}</p>
+                <h3 className="mt-3 text-xl font-semibold">{title}</h3>
+                <p className="mt-3 text-sm leading-7 text-slate-600">{text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="bg-[#F5F0E8] px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle eyebrow="Colegas" title="Una metodología dialogante" text="El método integra Alexy, Dworkin, MacCormick, Hart, Perelman, Toulmin, Atienza y estándares interamericanos como herramientas para resolver mejor, no como ornamento teórico." />
+          <div className="rounded-[2rem] bg-white p-8 shadow-sm">
+            <p className="text-xl leading-9 text-slate-700">
+              El Método RB no sustituye la teoría jurídica: la convierte en caja de herramientas para construir decisiones, defensas, cursos, dictámenes, protocolos y argumentos capaces de resistir objeciones.
+            </p>
+          </div>
+        </div>
+      </section>
+      <CTA setActive={setActive} title="Todo caso complejo necesita método antes de necesitar discurso." />
+    </>
+  );
+}
+
+function Conferencias({ setActive }) {
+  return (
+    <>
+      <Hero
+        eyebrow="Conferencias"
+        title="Conferencias que ordenan el conflicto entre derecho, poder y democracia."
+        subtitle="Ponencias, clases magistrales, seminarios y talleres con tesis, casos aplicados, narrativa pedagógica y conclusión útil."
+        primary="Solicitar conferencia"
+        secondary="Ver biblioteca"
+        onPrimary={() => setActive("contacto")}
+        onSecondary={() => setActive("biblioteca")}
+      />
+      <section className="bg-white px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle eyebrow="Catálogo" title="Conferencias disponibles" text="Cada conferencia puede adaptarse por duración, público, nivel académico y objetivo institucional." />
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {CONFERENCES.map((c) => (
+              <div key={c.title} className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-6">
+                <Mic2 className="mb-4 text-slate-950" size={28} />
+                <h3 className="text-xl font-semibold">{c.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-slate-700">{c.thesis}</p>
+                <p className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-[#B08D57]">Público ideal</p>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{c.audience}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <CTA setActive={setActive} title="Diseñemos una conferencia con tesis, método e impacto." text="Puede incluir presentación, caso práctico, material complementario, resumen institucional o versión para redes." />
+    </>
+  );
+}
+
+function Biblioteca({ setActive }) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("Todas");
+  const categories = ["Todas", ...Array.from(new Set(PUBLICATIONS.map((p) => p.category)))];
+  const filtered = useMemo(() => {
+    return PUBLICATIONS.filter((p) => {
+      const matchesCategory = category === "Todas" || p.category === category;
+      const q = query.trim().toLowerCase();
+      const matchesQuery = !q || `${p.title} ${p.category} ${p.format} ${p.excerpt}`.toLowerCase().includes(q);
+      return matchesCategory && matchesQuery;
+    });
+  }, [query, category]);
+
+  return (
+    <>
+      <Hero
+        eyebrow="Biblioteca RB-Caleidos"
+        title="Ideas, casos y análisis para entender derecho, democracia y poder."
+        subtitle="Artículos, guías, casos, notas técnicas y materiales sobre justicia electoral, fiscalización, derechos humanos, argumentación jurídica, democracia digital e IA."
+        primary="Solicitar desarrollo"
+        secondary="Ver publicaciones"
+        onPrimary={() => setActive("contacto")}
+        onSecondary={() => {}}
+      />
+      <section className="bg-white px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-7xl">
+          <SectionTitle eyebrow="Biblioteca viva" title="No es un blog. Es una máquina de autoridad digital." text="Cada publicación debe poder derivar en conferencia, curso, caso, guía, checklist, dossier o consultoría." />
+          <div className="mb-8 flex flex-col gap-4 rounded-[1.5rem] border border-slate-200 bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar por tema..." className="w-full rounded-full border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm outline-none focus:border-slate-950" />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {categories.map((c) => (
+                <button key={c} onClick={() => setCategory(c)} className={cls("rounded-full px-4 py-2 text-sm font-semibold", category === c ? "bg-slate-950 text-white" : "bg-white text-slate-700 hover:bg-slate-100")}>{c}</button>
+              ))}
+            </div>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((p) => (
+              <div key={p.title} className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <span className="rounded-full bg-[#F5F0E8] px-3 py-1 text-xs font-semibold text-[#7d633b]">{p.category}</span>
+                  <span className="text-xs text-slate-500">{p.format}</span>
+                </div>
+                <h3 className="text-xl font-semibold text-slate-950">{p.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-slate-600">{p.excerpt}</p>
+                <button className="mt-5 flex items-center gap-2 text-sm font-semibold text-slate-950">Leer próximamente <ChevronRight size={16} /></button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Contacto() {
+  return (
+    <>
+      <Hero
+        eyebrow="Contacto"
+        title="Solicita un diagnóstico estratégico."
+        subtitle="Cuéntanos el caso, curso, conferencia o proyecto que necesita estructura jurídica. Primero ordenamos el problema; después definimos la estrategia."
+        primary="Ir al formulario"
+        secondary="Abrir chatbot"
+        onPrimary={() => document.getElementById("formulario-contacto")?.scrollIntoView({ behavior: "smooth" })}
+        onSecondary={() => window.dispatchEvent(new Event("open-caleidos-chat"))}
+      />
+      <section className="bg-white px-4 py-16 md:px-8 md:py-24" id="formulario-contacto">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.85fr_1.15fr]">
+          <div>
+            <SectionTitle align="left" eyebrow="Solicitud" title="Ordenemos el problema antes de decidir la estrategia." text="Selecciona el tipo de apoyo, urgencia y producto esperado. No compartas documentos confidenciales en esta primera etapa." />
+            <div className="rounded-[1.5rem] bg-[#F5F0E8] p-6">
+              <p className="font-semibold text-slate-950">También puedes usar el chatbot</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700">Caleidos Asistente clasifica la solicitud y te conduce al formulario correcto.</p>
+            </div>
+          </div>
+          <ContactForm />
+        </div>
+      </section>
+    </>
+  );
+}
+
+function ContactForm() {
+  const [sent, setSent] = useState(false);
+  const [form, setForm] = useState({
+    name: "",
+    institution: "",
+    email: "",
+    whatsapp: "",
+    request: "Fiscalización electoral",
+    profile: "Equipo de campaña",
+    urgency: "Media: puede programarse",
+    product: "Diagnóstico inicial",
+    description: "",
+    consent: false,
+  });
+  const [error, setError] = useState("");
+
+  const update = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!form.name || !form.email || !form.description || form.description.length < 30 || !form.consent) {
+      setError("Completa nombre, correo, descripción mínima de 30 caracteres y consentimiento.");
+      return;
+    }
+    setError("");
+    setSent(true);
+  };
+
+  if (sent) {
+    return (
+      <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-8 text-center shadow-sm">
+        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><CheckCircle2 size={28} /></div>
+        <h3 className="text-2xl font-semibold text-slate-950">Solicitud registrada en el prototipo</h3>
+        <p className="mx-auto mt-3 max-w-xl leading-7 text-slate-600">
+          En la versión publicada, este formulario enviará un correo, registrará la solicitud o se conectará a CRM/WhatsApp Business.
+        </p>
+        <Button onClick={() => setSent(false)} variant="outline" className="mt-6">Enviar otra solicitud</Button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6 shadow-sm md:p-8">
+      <div className="grid gap-4 md:grid-cols-2">
+        <Field label="Nombre completo" value={form.name} onChange={(v) => update("name", v)} />
+        <Field label="Institución o proyecto" value={form.institution} onChange={(v) => update("institution", v)} />
+        <Field label="Correo electrónico" type="email" value={form.email} onChange={(v) => update("email", v)} />
+        <Field label="WhatsApp" value={form.whatsapp} onChange={(v) => update("whatsapp", v)} />
+        <Select label="Tipo de solicitud" value={form.request} onChange={(v) => update("request", v)} options={["Fiscalización electoral", "Consultoría jurídica estratégica", "Curso o taller", "Conferencia", "Derechos humanos / sistema interamericano", "Argumentación jurídica", "Democracia digital / inteligencia artificial", "Otro"]} />
+        <Select label="Perfil del solicitante" value={form.profile} onChange={(v) => update("profile", v)} options={["Candidatura", "Equipo de campaña", "Partido político", "Despacho jurídico", "Universidad", "Tribunal o escuela judicial", "Institución pública", "Organización civil", "Empresa o consultoría", "Persona interesada"]} />
+        <Select label="Nivel de urgencia" value={form.urgency} onChange={(v) => update("urgency", v)} options={["Urgente: 24 a 48 horas", "Alta: esta semana", "Media: puede programarse", "Planeación: proyecto futuro"]} />
+        <Select label="Producto esperado" value={form.product} onChange={(v) => update("product", v)} options={["Diagnóstico inicial", "Opinión técnica", "Matriz de riesgos", "Argumentario", "Estrategia de defensa", "Curso o taller", "Conferencia", "Caso práctico", "Protocolo", "Acompañamiento mensual", "No estoy seguro"]} />
+      </div>
+      <label className="mt-4 block text-sm font-semibold text-slate-700">Descripción breve</label>
+      <textarea value={form.description} onChange={(e) => update("description", e.target.value)} rows={5} placeholder="Describe el caso, curso, conferencia o proyecto. No incluyas información confidencial." className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-slate-950" />
+      <label className="mt-4 flex gap-3 text-sm leading-6 text-slate-600">
+        <input type="checkbox" checked={form.consent} onChange={(e) => update("consent", e.target.checked)} className="mt-1" />
+        Acepto ser contactado por RB Consultores / Caleidos. No enviaré información confidencial hasta establecer un canal seguro.
+      </label>
+      {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      <Button type="submit" className="mt-6 w-full md:w-auto">Enviar solicitud <Send size={16} /></Button>
+    </form>
+  );
+}
+
+function Field({ label, value, onChange, type = "text" }) {
+  return (
+    <label className="block">
+      <span className="text-sm font-semibold text-slate-700">{label}</span>
+      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} className="mt-2 w-full rounded-full border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-slate-950" />
+    </label>
+  );
+}
+
+function Select({ label, value, onChange, options }) {
+  return (
+    <label className="block">
+      <span className="text-sm font-semibold text-slate-700">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="mt-2 w-full rounded-full border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-slate-950">
+        {options.map((o) => <option key={o}>{o}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function ChatbotWidget({ setActive }) {
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState("start");
+  const [answers, setAnswers] = useState({ type: "", urgency: "", detail: "" });
+
+  React.useEffect(() => {
+    const handler = () => setOpen(true);
+    window.addEventListener("open-caleidos-chat", handler);
+    return () => window.removeEventListener("open-caleidos-chat", handler);
+  }, []);
+
+  const reset = () => {
+    setStep("start");
+    setAnswers({ type: "", urgency: "", detail: "" });
+  };
+
+  const chooseType = (type) => {
+    setAnswers((a) => ({ ...a, type }));
+    setStep("urgency");
+  };
+
+  const chooseUrgency = (urgency) => {
+    setAnswers((a) => ({ ...a, urgency }));
+    setStep("detail");
+  };
+
+  const routeText = () => {
+    if (answers.type === "Fiscalización electoral") return "La ruta adecuada puede ser un diagnóstico fiscalizable, matriz de evidencia, capacitación urgente o estrategia de defensa.";
+    if (answers.type === "Conferencia") return "La ruta adecuada es una propuesta de conferencia con tema, público, duración, fecha y materiales.";
+    if (answers.type === "Curso o taller") return "La ruta adecuada es una solicitud académica para definir temario, horas, público, casos y evaluación.";
+    if (answers.type === "Derechos humanos / sistema interamericano") return "La ruta adecuada puede ser matriz de estándares, opinión técnica o análisis de control convencional.";
+    return "La ruta adecuada es un diagnóstico inicial para ordenar problema, riesgos, documentos y producto esperado.";
+  };
+
+  return (
+    <div className="fixed bottom-5 right-5 z-50">
+      {open && (
+        <div className="mb-4 w-[calc(100vw-2.5rem)] max-w-sm overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-2xl">
+          <div className="flex items-center justify-between bg-[#0B0D10] px-5 py-4 text-white">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"><MessageCircle size={18} /></div>
+              <div>
+                <p className="text-sm font-bold">Caleidos Asistente</p>
+                <p className="text-xs text-white/50">Clasificación inicial</p>
+              </div>
+            </div>
+            <button onClick={() => setOpen(false)}><X size={18} /></button>
+          </div>
+          <div className="max-h-[65vh] overflow-y-auto p-5">
+            <div className="mb-4 rounded-2xl bg-slate-100 p-4 text-sm leading-6 text-slate-700">
+              Puedo ayudarte a canalizar tu solicitud, pero no emitir una opinión jurídica definitiva sin revisar documentos, contexto, plazos y evidencia.
+            </div>
+
+            {step === "start" && (
+              <div>
+                <p className="mb-3 text-sm font-semibold text-slate-950">¿Qué necesitas revisar?</p>
+                <div className="grid gap-2">
+                  {["Fiscalización electoral", "Consultoría jurídica estratégica", "Curso o taller", "Conferencia", "Derechos humanos / sistema interamericano", "Democracia digital / inteligencia artificial", "Otro"].map((o) => (
+                    <button key={o} onClick={() => chooseType(o)} className="rounded-xl border border-slate-200 px-4 py-3 text-left text-sm hover:bg-slate-50">{o}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {step === "urgency" && (
+              <div>
+                <p className="mb-3 text-sm font-semibold text-slate-950">¿Qué tan urgente es?</p>
+                <div className="grid gap-2">
+                  {["Urgente: 24 a 48 horas", "Alta: esta semana", "Media: puede programarse", "Planeación: proyecto futuro"].map((o) => (
+                    <button key={o} onClick={() => chooseUrgency(o)} className="rounded-xl border border-slate-200 px-4 py-3 text-left text-sm hover:bg-slate-50">{o}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {step === "detail" && (
+              <div>
+                <p className="mb-3 text-sm font-semibold text-slate-950">Resume brevemente la solicitud.</p>
+                <textarea value={answers.detail} onChange={(e) => setAnswers((a) => ({ ...a, detail: e.target.value }))} rows={4} className="w-full rounded-2xl border border-slate-200 p-3 text-sm outline-none focus:border-slate-950" placeholder="No incluyas datos confidenciales." />
+                <Button onClick={() => setStep("result")} className="mt-3 w-full">Continuar</Button>
+              </div>
+            )}
+
+            {step === "result" && (
+              <div>
+                <div className="rounded-2xl bg-[#F5F0E8] p-4 text-sm leading-6 text-slate-800">
+                  <p className="font-semibold">Ruta sugerida</p>
+                  <p className="mt-2">{routeText()}</p>
+                  {answers.urgency.includes("Urgente") && <p className="mt-2 font-semibold text-red-700">Indica plazo, autoridad involucrada y decisión pendiente en el formulario.</p>}
+                </div>
+                <div className="mt-4 grid gap-2">
+                  <Button onClick={() => { setActive("contacto"); setOpen(false); }}>Completar solicitud <ArrowRight size={16} /></Button>
+                  <Button variant="outline" onClick={reset}>Iniciar de nuevo</Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      <button onClick={() => setOpen((v) => !v)} className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0B0D10] text-white shadow-2xl transition hover:scale-105">
+        {open ? <X size={22} /> : <MessageCircle size={24} />}
+      </button>
+    </div>
+  );
+}
+
+function CTA({ setActive, title = "Convirtamos la complejidad jurídica en una ruta clara de acción.", text = "Solicita un diagnóstico, conferencia, curso o acompañamiento estratégico. Primero ordenamos el problema; después definimos el producto adecuado." }) {
+  return (
+    <section className="bg-white px-4 py-16 md:px-8 md:py-24">
+      <div className="mx-auto max-w-5xl rounded-[2rem] bg-[#0B0D10] p-8 text-center text-white md:p-12">
+        <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#B08D57]">Siguiente paso</p>
+        <h2 className="text-3xl font-semibold tracking-tight md:text-5xl">{title}</h2>
+        <p className="mx-auto mt-4 max-w-3xl leading-8 text-white/65">{text}</p>
+        <Button variant="light" onClick={() => setActive("contacto")} className="mt-8">Solicitar diagnóstico <ArrowRight size={16} /></Button>
+      </div>
+    </section>
+  );
+}
+
+export default function RBConsultoresCaleidosMVP() {
+  const [active, setActive] = useState("inicio");
+
+  const Page = () => {
+    switch (active) {
+      case "consultoria": return <Consultoria setActive={setActive} />;
+      case "fiscalizacion": return <Fiscalizacion setActive={setActive} />;
+      case "aula": return <Aula setActive={setActive} />;
+      case "metodo": return <Metodo setActive={setActive} />;
+      case "conferencias": return <Conferencias setActive={setActive} />;
+      case "biblioteca": return <Biblioteca setActive={setActive} />;
+      case "contacto": return <Contacto />;
+      default: return <Home setActive={setActive} />;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white font-sans text-slate-950">
+      <Header active={active} setActive={setActive} />
+      <main><Page /></main>
+      <Footer setActive={setActive} />
+      <ChatbotWidget setActive={setActive} />
+    </div>
+  );
+}
